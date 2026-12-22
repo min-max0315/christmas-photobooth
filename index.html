@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>크리스마스 포토부스</title>
+  <meta name="description" content="설치 없이 링크로 들어와 크리스마스 네컷 사진을 찍고 저장하세요. 사진은 내 휴대폰 안에서만 만들어져요.">
+  <meta name="theme-color" content="#0f2f25">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="크리스마스 포토부스 🎄">
+  <meta property="og:description" content="설치 없이 링크로 들어와 크리스마스 네컷 사진을 찍고 저장하세요.">
+  <meta property="og:image" content="https://min-max0315.github.io/christmas-photobooth/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎄%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Great+Vibes&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 아이콘 모음 -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16v-5a5.5 5.5 0 0111 0v5l1.5 2h-14l1.5-2z"/><path d="M10 20.2a2.2 2.2 0 004 0"/></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M6.5 16v-5a5.5 5.5 0 0111 0v5l1.5 2h-14l1.5-2z"/><path d="M10 20.2a2.2 2.2 0 004 0"/><path d="M4 4l16 17"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3.2L8.8 6h6.4l1.6 2.5H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.4"/></symbol>
+    <symbol id="i-album" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M5 9.5a7.5 7.5 0 0113-3M19 14.5a7.5 7.5 0 01-13 3"/><path d="M18.5 2.5v4h-4M5.5 21.5v-4h4"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+  </svg>
+
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <!-- 처음 화면 -->
+    <section id="home" class="screen">
+      <div class="home-inner">
+        <p class="eyebrow"><span id="year">2026</span> · PHOTO BOOTH</p>
+        <h1 class="logo">
+          <span class="script" lang="en">Merry Christmas</span>
+          <span class="ko">크리스마스 네컷 사진관</span>
+        </h1>
+        <div class="samples" aria-hidden="true">
+          <canvas id="sampleA"></canvas>
+          <canvas id="sampleB"></canvas>
+        </div>
+        <button id="startBtn" class="btn btn-primary" type="button">
+          <svg class="ic"><use href="#i-camera"/></svg>
+          <span>사진 찍으러 가기</span>
+        </button>
+        <p class="note">사진은 어디에도 올라가지 않아요.<br>내 휴대폰 안에서만 만들어져요.</p>
+        <p id="inappTip" class="note tip" hidden>카메라가 켜지지 않으면 메뉴에서 ‘다른 브라우저로 열기’를 눌러 Safari나 Chrome으로 열어 주세요.</p>
+      </div>
+    </section>
+
+    <!-- 촬영 화면 -->
+    <section id="booth" class="screen" hidden>
+      <header class="bar">
+        <button id="closeBtn" class="icon-btn" type="button" aria-label="처음 화면으로">
+          <svg class="ic"><use href="#i-close"/></svg>
+        </button>
+        <ol id="dots" class="dots"></ol>
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="소리" aria-pressed="true">
+          <svg class="ic"><use href="#i-bell"/></svg>
+        </button>
+      </header>
+
+      <div id="stage" class="stage">
+        <div id="finder" class="finder">
+          <video id="video" playsinline autoplay muted></video>
+          <canvas id="still" aria-hidden="true"></canvas>
+          <canvas id="deco" aria-hidden="true"></canvas>
+          <div id="count" class="count" aria-live="assertive"></div>
+          <div id="flash" class="flash"></div>
+          <div id="camError" class="cam-error" hidden>
+            <strong id="camTitle"></strong>
+            <p id="camText"></p>
+            <div class="cam-actions">
+              <button id="camRetry" class="btn btn-ghost" type="button">다시 시도</button>
+              <button id="camAlbum" class="btn btn-primary" type="button">앨범 사진으로</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tray">
+        <div id="tabs" class="tabs" role="tablist" aria-label="촬영 설정"></div>
+        <div id="chips" class="chips"></div>
+      </div>
+
+      <footer class="controls">
+        <button id="albumBtn" class="side-btn" type="button">
+          <svg class="ic"><use href="#i-album"/></svg>
+          <span>앨범</span>
+        </button>
+        <button id="shutter" class="shutter" type="button" aria-label="촬영 시작" disabled><i></i></button>
+        <button id="flipBtn" class="side-btn" type="button">
+          <svg class="ic"><use href="#i-flip"/></svg>
+          <span>전환</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- 완성 화면 -->
+    <section id="result" class="screen" hidden>
+      <header class="bar bar-result">
+        <button id="retakeBtn" class="text-btn" type="button">
+          <svg class="ic"><use href="#i-back"/></svg>
+          <span>다시 찍기</span>
+        </button>
+        <h2 class="bar-title">완성!</h2>
+        <span></span>
+      </header>
+      <div id="resultBody" class="result-body">
+        <div class="print">
+          <img id="resultImg" alt="완성된 크리스마스 포토부스 사진">
+        </div>
+        <div class="panel">
+          <div class="field">
+            <span id="themeLabel" class="field-label">프레임</span>
+            <div id="themes" class="swatches" role="radiogroup" aria-labelledby="themeLabel"></div>
+          </div>
+          <label class="field">
+            <span class="field-label">문구</span>
+            <input id="caption" class="text-input" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+          </label>
+          <button id="saveBtn" class="btn btn-primary" type="button">
+            <svg class="ic"><use href="#i-save"/></svg>
+            <span>저장하기</span>
+          </button>
+          <button id="shareBtn" class="btn btn-ghost" type="button" hidden>공유하기</button>
+          <p id="saveHint" class="note"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rotate" aria-hidden="true">화면을 세로로 돌려 주세요</div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input id="file" class="offscreen" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+
+  <script src="draw.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
